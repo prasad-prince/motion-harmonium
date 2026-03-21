@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controller - Harmonium</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #0d1117;
+            color: #f0f6fc;
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            background-color: rgba(22,27,34,0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            flex-shrink: 0;
+        }
+
+        .back-link {
+            color: #8b949e;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .header h2 { font-size: 1.1rem; font-weight: 700; }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: #8b949e;
+        }
+
+        .status-dot {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: #f85149;
+            box-shadow: 0 0 8px #f85149;
+        }
+        .status-dot.connected {
+            background: #2ea043;
+            box-shadow: 0 0 8px #2ea043;
+        }
+
+        /* THIS IS THE SCROLL FIX */
+        .scroll-area {
+            flex: 1;
+            overflow-y: scroll;
+            -webkit-overflow-scrolling: touch;
+            padding: 1rem;
+        }
+
+        .active-note-box {
+            text-align: center;
+            background: #161b22;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+        }
+        .active-note-box p { font-size: 0.8rem; color: #8b949e; margin-bottom: 0.2rem; }
+        .active-note-box span {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.55rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .note-btn {
+            height: 68px;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s ease, filter 0.08s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .note-btn:active, .note-btn.pressed {
+            transform: scale(0.87);
+            filter: brightness(1.4);
+        }
+
+        .note-btn:nth-child(1)  { background: linear-gradient(145deg,#fb2c36,#a0001a); box-shadow: 0 4px 12px rgba(251,44,54,0.4); }
+        .note-btn:nth-child(2)  { background: linear-gradient(145deg,#ff6b2b,#b83e00); box-shadow: 0 4px 12px rgba(255,107,43,0.4); }
+        .note-btn:nth-child(3)  { background: linear-gradient(145deg,#ffb800,#9a6e00); box-shadow: 0 4px 12px rgba(255,184,0,0.4); }
+        .note-btn:nth-child(4)  { background: linear-gradient(145deg,#aacc00,#5a6e00); box-shadow: 0 4px 12px rgba(170,204,0,0.4); }
+        .note-btn:nth-child(5)  { background: linear-gradient(145deg,#2ecc71,#1a7a44); box-shadow: 0 4px 12px rgba(46,204,113,0.4); }
+        .note-btn:nth-child(6)  { background: linear-gradient(145deg,#00e0c6,#007a6e); box-shadow: 0 4px 12px rgba(0,224,198,0.4); }
+        .note-btn:nth-child(7)  { background: linear-gradient(145deg,#00c9e0,#006a7a); box-shadow: 0 4px 12px rgba(0,201,224,0.4); }
+        .note-btn:nth-child(8)  { background: linear-gradient(145deg,#3b9eff,#004aaa); box-shadow: 0 4px 12px rgba(59,158,255,0.4); }
+        .note-btn:nth-child(9)  { background: linear-gradient(145deg,#7c5cff,#3a00cc); box-shadow: 0 4px 12px rgba(124,92,255,0.4); }
+        .note-btn:nth-child(10) { background: linear-gradient(145deg,#a633ff,#5500aa); box-shadow: 0 4px 12px rgba(166,51,255,0.4); }
+        .note-btn:nth-child(11) { background: linear-gradient(145deg,#e040fb,#8a00b0); box-shadow: 0 4px 12px rgba(224,64,251,0.4); }
+        .note-btn:nth-child(12) { background: linear-gradient(145deg,#ff4fa3,#9c0055); box-shadow: 0 4px 12px rgba(255,79,163,0.4); }
+        .note-btn:nth-child(13) { background: linear-gradient(145deg,#ff2d7a,#8c0038); box-shadow: 0 4px 12px rgba(255,45,122,0.4); }
+        .note-btn:nth-child(14) { background: linear-gradient(145deg,#ef5350,#880000); box-shadow: 0 4px 12px rgba(239,83,80,0.4); }
+        .note-btn:nth-child(15) { background: linear-gradient(145deg,#ff8c00,#7a3c00); box-shadow: 0 4px 12px rgba(255,140,0,0.4); }
+        .note-btn:nth-child(16) { background: linear-gradient(145deg,#ffd600,#8a6e00); box-shadow: 0 4px 12px rgba(255,214,0,0.4); }
+        .note-btn:nth-child(17) { background: linear-gradient(145deg,#69bb00,#2a5a00); box-shadow: 0 4px 12px rgba(105,187,0,0.4); }
+        .note-btn:nth-child(18) { background: linear-gradient(145deg,#00e676,#007a3a); box-shadow: 0 4px 12px rgba(0,230,118,0.4); }
+        .note-btn:nth-child(19) { background: linear-gradient(145deg,#1de9b6,#007a5e); box-shadow: 0 4px 12px rgba(29,233,182,0.4); }
+        .note-btn:nth-child(20) { background: linear-gradient(145deg,#00b0ff,#005c8a); box-shadow: 0 4px 12px rgba(0,176,255,0.4); }
+        .note-btn:nth-child(21) { background: linear-gradient(145deg,#651fff,#2800aa); box-shadow: 0 4px 12px rgba(101,31,255,0.4); }
+        .note-btn:nth-child(22) { background: linear-gradient(145deg,#d500f9,#7a0088); box-shadow: 0 4px 12px rgba(213,0,249,0.4); }
+        .note-btn:nth-child(23) { background: linear-gradient(145deg,#ff1744,#8c0020); box-shadow: 0 4px 12px rgba(255,23,68,0.4); }
+        .note-btn:nth-child(24) { background: linear-gradient(145deg,#ff6d00,#7a3000); box-shadow: 0 4px 12px rgba(255,109,0,0.4); }
+        .note-btn:nth-child(25) { background: linear-gradient(145deg,#aeea00,#5a7a00); box-shadow: 0 4px 12px rgba(174,234,0,0.4); }
+        .note-btn:nth-child(26) { background: linear-gradient(145deg,#00e5ff,#007a8c); box-shadow: 0 4px 12px rgba(0,229,255,0.4); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← Back</a>
+        <h2>🎹 Controller</h2>
+        <div class="status-indicator">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="connection-status">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- Scrollable area — all buttons inside here -->
+    <div class="scroll-area">
+
+        <div class="active-note-box">
+            <p>Playing:</p>
+            <span id="active-note">—</span>
+        </div>
+
+        <div class="alphabet-grid">
+            <button class="note-btn" data-note="a">A</button>
+            <button class="note-btn" data-note="b">B</button>
+            <button class="note-btn" data-note="c">C</button>
+            <button class="note-btn" data-note="d">D</button>
+            <button class="note-btn" data-note="e">E</button>
+            <button class="note-btn" data-note="f">F</button>
+            <button class="note-btn" data-note="g">G</button>
+            <button class="note-btn" data-note="h">H</button>
+            <button class="note-btn" data-note="i">I</button>
+            <button class="note-btn" data-note="j">J</button>
+            <button class="note-btn" data-note="k">K</button>
+            <button class="note-btn" data-note="l">L</button>
+            <button class="note-btn" data-note="m">M</button>
+            <button class="note-btn" data-note="n">N</button>
+            <button class="note-btn" data-note="o">O</button>
+            <button class="note-btn" data-note="p">P</button>
+            <button class="note-btn" data-note="q">Q</button>
+            <button class="note-btn" data-note="r">R</button>
+            <button class="note-btn" data-note="s">S</button>
+            <button class="note-btn" data-note="t">T</button>
+            <button class="note-btn" data-note="u">U</button>
+            <button class="note-btn" data-note="v">V</button>
+            <button class="note-btn" data-note="w">W</button>
+            <button class="note-btn" data-note="x">X</button>
+            <button class="note-btn" data-note="y">Y</button>
+            <button class="note-btn" data-note="z">Z</button>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>
